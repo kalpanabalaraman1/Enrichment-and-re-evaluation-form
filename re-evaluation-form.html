@@ -293,9 +293,9 @@ var SEC_CONTACT=[
    {k:'access',t:'radio',l:'My institution has access to Scopus',o:[['Yes','Yes'],['No','No'],['Personal','No, but I have personal access']],req:1},
    {k:'org',t:'text',l:'Organization',req:1},
    {k:'ccountry',t:'select',l:'Country/region',o:COUNTRIES,req:1},
-   {k:'relation',t:'radio',l:'Relation to the title',h:'Only the Editor or Publisher can complete this form for evaluation. If that’s not you, contact them to submit on your behalf.',o:[['editor','I am the editor','Select this option if you have primary responsibility for the journal’s content.'],['publisher','I am the publisher']],req:1},
+   {k:'relation',t:'radio',l:'Relation to the title',h:'Only the Editor or Publisher can complete this form for evaluation. If that’s not you, contact them to submit on your behalf.',o:[['editor',(RE?'I am the Editor in Chief':'I am the editor'),'Select this option if you have primary responsibility for the journal’s content.'],['publisher','I am the publisher']],req:1},
 ,
-   {k:'edRole',t:'text',l:'Role as editor',h:'E.g. Editor-in-Chief, Managing Editor, Associate Editor.',req:1,show:function(v){return v.relation==='editor'}}
+   {k:'edRole',t:'text',l:'Role as editor',h:'E.g. Editor-in-Chief, Managing Editor, Associate Editor.',req:1,show:function(v){return !RE&&v.relation==='editor'}}
  ]}
 ];
 
@@ -407,7 +407,7 @@ var SEC_REEVAL=[
  {id:'reeval',title:'Re-evaluation',f:[
    {t:'html',h:'<p class="hint" style="margin-bottom:12px;font-size:12px;color:var(--ink)">Please provide us with more information about your title’s current performance.</p>'},
    {k:'reasons',t:'ro',l:'Reasons for re-evaluation, shared with the publisher'},
-   {k:'response',t:'textarea',l:'Please respond to reasons for re-evaluation',max:3000,req:1,min:20}
+   {k:'response',t:'textarea',l:'Your response to the reasons for re-evaluation',h:'A clear response addressing the reasons provided for your title being selected for re-evaluation.',max:3000,req:1,min:20}
  ]}
 ];
 
@@ -420,7 +420,7 @@ var STEPS=[
  {id:'edit',label:'Editorial information',head:'Provide editorial information',lead:'Provide details about the people responsible for this title, including the editorial board, editor in chief, and publisher and editorial contacts.',secs:SEC_EDIT}
 ];
 if(RE)STEPS.push({id:'reeval',label:'Re-evaluation',head:'Respond to re-evaluation reasons',lead:'Review the reasons for re-evaluation shared with you and provide your response.',secs:SEC_REEVAL});
-STEPS.push({id:'review',label:'Review and submit',head:'Review and submit your title '+X,lead:'Review your '+X+' before sending it to Scopus for evaluation. Once submitted, you will receive a confirmation email with your tracking ID.',secs:[]});
+STEPS.push({id:'review',label:'Review and submit',head:'Review and submit your title '+X,lead:'Review your form before sending it to Scopus for '+(RE?'re-evaluation':'evaluation')+'. Once submitted, you will receive a confirmation email with your tracking ID.',secs:[]});
 
 STEPS.forEach(function(st){st.secs.forEach(function(sec){S.closed[sec.id]=!!sec.closed})});
 
@@ -550,17 +550,17 @@ function renderLanding(){
   var cols=['linear-gradient(#e0143a,#8f0a22)','linear-gradient(#d33a9c,#3a0e3a)','linear-gradient(#e3a15b,#6b4a30)','linear-gradient(#1f4fd0,#0b2a8a)','linear-gradient(#b7c6d6,#6f87a0)','linear-gradient(#5db6c8,#e8b24a)','linear-gradient(#1c2a33,#4aa3b3)','#ff5a00','linear-gradient(#53a84b,#14591a)','repeating-linear-gradient(0deg,#222 0 1px,#fff 1px 4px)'];
   $('#app').innerHTML=header()+
   '<section class="hero"><div class="hero-in"><div class="hero-t"><div class="tag"><i></i>'+NAME+'</div><h1>'+(RE?'Respond to your title re-evaluation request for Scopus':'Enrich your title information for Scopus evaluation')+'</h1><p>You have recently received an email with the request to complete this online form regarding '+(RE?'title re-evaluation':'title enrichment')+' for Scopus. Please complete and submit the form within 5 working days. Once submitted, no changes can be made.</p><button class="btn pri lg" id="start">'+'Start'+' '+(RE?'re-evaluation':'enrichment')+' form ›</button></div><div class="strips">'+cols.map(function(c){return '<span style="background:'+c+'"></span>'}).join('')+'</div></div></section>'+
-  '<section class="intro-sec"><div class="intro-one"><h3>What to expect</h3><ul><li>Titles are reviewed by the independent Scopus Content Selection & Advisory Board (CSAB) on an ongoing basis.</li><li>The review process may take several months.</li><li>Suggestion does not guarantee selection.</li></ul><h3>What you\u2019ll need to provide</h3><ul><li>A dedicated English website with information relevant for review.</li><li>Published sample content for evaluation.</li><li>Sample PDFs (required to complete the suggestion).</li></ul></div></section>'+footer();
+  '<section class="intro-sec"><div class="intro-one"><h3>What to expect</h3><ul><li>'+(RE?'Titles selected for re-evaluation are reviewed by the independent Scopus Content Selection & Advisory Board (CSAB).</li><li>The re-evaluation review process may take several months.</li><li>Your continued indexation in Scopus is subject to the CSAB re-evaluation decision.':'Titles are reviewed by the independent Scopus Content Selection & Advisory Board (CSAB) on an ongoing basis.</li><li>The review process may take several months.</li><li>Suggestion does not guarantee selection.')+'</li></ul><h3>What you\u2019ll need to provide</h3><ul><li>A dedicated English website with information relevant for review.</li><li>Sample PDFs of research article publications from your title, to be uploaded at submission, as these are needed for evaluation.</li>'+(RE?'<li>A clear response addressing the reasons provided for your title being selected for re-evaluation.</li>':'')+'</ul></div></section>'+footer();
   window.scrollTo(0,0);
 }
 function renderStep(keepScroll){
   var st=STEPS[S.step], y=window.scrollY;
   var body;
   if(st.id==='review'){
-    body='<div class="info" style="margin-top:18px"><h4>Check your answers</h4><p>Click on \u201cBack\u201d to review your answers and make changes to your form.</p><h4 style="margin-top:20px">Finalize your '+X+'</h4><p>If you are ready to finalize your '+X+', click on \u2018Submit '+X+'\u2019. Note that you can not return to a submitted form.</p><p>A confirmation will be sent to your email address, along with the completed form.</p><p>If you have not received a confirmation email within 24 hours, check your spam folder or contact <a href="mailto:titlesuggestion@scopus.com">the Support Center</a>.</p></div><hr class="rule" style="margin-top:22px">';
+    body='<div class="info" style="margin-top:18px"><h4>Check your answers</h4><p>Click on \u201cBack\u201d to review your answers and make changes to your form.</p><h4 style="margin-top:20px">Finalize your form</h4><p>If you are ready to finalize your form, click on \u2018'+(RE?'Submit for re-evaluation':'Submit enrichment')+'\u2019. Note that you can not return to a submitted form.</p><p>A confirmation will be sent to your email address, along with the completed form.</p><p>If you have not received a confirmation email within 24 hours, check your spam folder or contact '+(RE?'<a href="mailto:re-evaluation@scopus.com">re-evaluation@scopus.com</a>':'<a href="mailto:titlesuggestion@scopus.com">the Support Center</a>')+'.</p></div><hr class="rule" style="margin-top:22px">';
   } else body=st.secs.map(secHTML).join('');
   var last=S.step===STEPS.length-1;
-  $('#app').innerHTML=header()+'<main class="wrap"><aside class="side"><h1 class="serif">'+esc(st.head)+'</h1>'+stepperHTML()+'</aside><section class="panel"><p class="lead">'+esc(st.lead)+'</p><hr class="rule" style="margin-bottom:4px">'+body+'<div class="actions">'+(S.step>0?'<button class="btn link" id="back" type="button">‹ Back</button>':'')+'<span class="sp"></span><button class="btn" id="save" type="button">Save draft</button><button class="btn pri" id="next" type="button">'+(last?'Submit '+(RE?'re-evaluation':'enrichment'):'Continue')+' ›</button></div></section></main>'+footer();
+  $('#app').innerHTML=header()+'<main class="wrap"><aside class="side"><h1 class="serif">'+esc(st.head)+'</h1>'+stepperHTML()+'</aside><section class="panel"><p class="lead">'+esc(st.lead)+'</p><hr class="rule" style="margin-bottom:4px">'+body+'<div class="actions">'+(S.step>0?'<button class="btn link" id="back" type="button">‹ Back</button>':'')+'<span class="sp"></span><button class="btn" id="save" type="button">Save draft</button><button class="btn pri" id="next" type="button">'+(last?(RE?'Submit for re-evaluation':'Submit enrichment'):'Continue')+' ›</button></div></section></main>'+footer();
   refresh();
   if(keepScroll) window.scrollTo(0,y); else window.scrollTo(0,0);
 }
